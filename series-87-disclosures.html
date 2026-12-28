@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Report or public appearance</title>
+<meta name="claude:search" content="A phone memorization game for the Series 87 disclosure chart. The player sorts 19 disclosures into research report only, both, or public appearance only, by swiping cards, picking the seven public ones, or racing a 60-second clock. Bright yellow with blue and red answer buttons. Also a flashcard quiz, study game or exam drill.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1d1a2b);--ink:light-dark(#1b1730,#fff6da);--card:light-dark(#fff,#2d2942);--line:light-dark(#1b173026,#fff6da2b);--r:#1747d1;--p:#cf2a22;--rt:light-dark(#1747d1,#9db8ff);--pt:light-dark(#c2241c,#ff9c94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header,main>section{width:100%;max-width:560px;margin:auto;padding:0 16px}
+header{margin:0 auto;padding-top:14px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px}
+.track{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--ink);transition:width .3s}
+main{flex:1;overflow-y:auto}
+main>section{margin:0 auto;padding-block:16px 24px}
+#sort,#sprint{min-height:100%;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+h1{font-size:34px;line-height:1.05;font-weight:900;margin:4px 0 10px;text-wrap:balance}
+h2{font-size:21px;line-height:1.15;font-weight:900;margin:26px 0 8px}
+p{margin:0 0 12px}
+nav{border-top:2px solid var(--line);display:flex;justify-content:center;padding:4px 6px max(6px,env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:112px;font-weight:700;font-size:15px;border-radius:12px;padding:0}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.go{background:var(--ink);color:var(--bg);font-weight:900;border-radius:16px;min-height:54px;width:100%;font-size:18px;padding:8px 16px}
+.go:disabled{opacity:.45}
+.seven{list-style:none;margin:0;padding:0;background:var(--card);border-radius:20px;overflow:hidden}
+.seven li{padding:10px 16px;border-top:1px solid var(--line)}.seven li:first-child{border:0}
+.seven b{display:block;font-size:19px;font-weight:900;line-height:1.25}
+.seven li.only{background:var(--p);color:#fff}
+.stage{flex:1;min-height:210px;display:flex;position:relative;margin-bottom:14px}
+.stage::before{content:"";position:absolute;inset:14px 12px -8px;border-radius:26px;background:var(--card);opacity:.5}
+.card{position:relative;flex:1;background:var(--card);border-radius:26px;padding:20px;display:flex;flex-direction:column;justify-content:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.card small{font-size:14px;font-weight:700;opacity:.75}
+.card strong{font-size:clamp(22px,6.4vw,29px);line-height:1.18;font-weight:900;text-wrap:balance;margin:8px 0}
+.card .why{font-size:16px;margin:8px 0 0}
+.verdict{font-weight:900;font-size:19px;margin-top:8px}
+.verdict.no{color:var(--pt)}
+.ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ans button{color:#fff;font-weight:900;font-size:16px;line-height:1.1;border-radius:20px;padding:12px 4px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.ans button:active{transform:translateY(3px)}
+.ans svg{height:38px}
+.R{background:var(--r)}.P{background:var(--p)}.B{background:linear-gradient(105deg,var(--r) 50%,var(--p) 50%)}
+.ans.done button{opacity:.3}.ans.done button.hit{opacity:1;outline:4px solid var(--ink)}
+.row{display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.hint{text-align:center;font-size:14px;margin:12px 0 0}
+.pick{display:grid;gap:8px;margin:12px 0}
+.pick button{background:var(--card);border-radius:14px;padding:10px 14px;text-align:left;line-height:1.3;border:3px solid transparent}
+.pick button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.pick .good{background:#0b6b46;color:#fff}.pick .bad{background:var(--p);color:#fff}
+.pick em{display:block;font-style:normal;font-weight:900;font-size:14px}
+.dock{position:sticky;bottom:0;background:var(--bg);padding:8px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;margin-top:12px;font-size:15px;line-height:1.3}
+th,td{padding:9px 6px 9px 12px;text-align:left;border-top:1px solid var(--line)}
+th{font-weight:900}td+td,thead th+th{text-align:center;width:66px;padding-inline:2px;font-weight:900;font-size:18px}
+thead th+th{font-size:13px}tbody th{background:var(--ink);color:var(--bg)}
+.veil tr:not(.show) .m{visibility:hidden}.veil td{cursor:pointer}.veil tr:not(.show) td+td{background:var(--line)}
+.big{font-size:88px;line-height:1;font-weight:900}
+.plain{text-decoration:underline;width:100%;margin-top:14px}
+@media(max-height:620px){.ans button{min-height:76px}.ans svg{height:24px}.stage{min-height:170px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="track"><i id="bar"></i></div><span id="known"></span></header>
+<main id="main">
+<section id="learn">
+<h1>Learn 7, know all 19</h1>
+<p>Only 7 disclosures apply to a public appearance. Say them as if you're the analyst on TV:</p>
+<ul class="seven" id="seven"></ul>
+<h2>Everything else is report only</h2>
+<p>There are 12 of them, in two groups.</p>
+<p><b>The money details:</b> pay based on banking revenue, managed or co-managed an offering, firm's banking pay, firm's non-banking pay, affiliate's non-banking pay, and pay expected in the next 3 months.</p>
+<p><b>The things you print on a page:</b> meaning of ratings, buy/hold/sell percentages, banking clients within each rating, price chart, price target, market making.</p>
+<h2>The one oddball</h2>
+<p>“Member firm or affiliate received <b>any</b> compensation” is the only public-appearance-only item. On air you make one general statement. In a report you break it into the detailed lines instead.</p>
+<button class="go" id="start">Start sorting</button>
+</section>
+<section id="sort" hidden></section>
+<section id="pick" hidden></section>
+<section id="sprint" hidden></section>
+<section id="chart" hidden></section>
+</main>
+<nav id="nav"></nav>
+<script>{
+const I=[
+['fin','Ownership & conflicts','Research analyst or household member has financial interest in subject company securities','B','“I own it.” Personal stakes are always disclosed.'],
+['one','Ownership & conflicts','Member firm beneficially owns 1% or more of subject company common equity','B','“We own it.” 1% or more is disclosed everywhere.'],
+['con','Ownership & conflicts','Any conflict of interest known at time of publication','B','“I’m conflicted.” A known conflict is disclosed everywhere.'],
+['rev','Compensation','To research analyst based on the member firm’s investment banking revenues','R','A pay detail about banking revenue. Compare: pay from the subject company itself is both.'],
+['apd','Compensation','To research analyst from the subject company in the last 12 months','B','“They paid me.” Money straight from the company to the analyst is disclosed everywhere.'],
+['mgd','Compensation','Member firm managed or co-managed offering for the subject company in the last 12 months','R','A banking deal detail, so it goes in the report.'],
+['ib','Compensation','Compensation to the member firm from the subject company for investment banking business in the last 12 months','R','It names the type of pay (banking). Itemized pay is report only.'],
+['nib','Compensation','Compensation to the member firm from the subject company for non-investment banking services in the last 12 months','R','It names the type of pay (non-banking). Itemized pay is report only.'],
+['aff','Compensation','Affiliate received any compensation for non-investment banking services from subject company in the last 12 months','R','Watch the wording: affiliate alone, for non-banking services, is an itemized line. Report only.'],
+['nxt','Compensation','Member firm expects to receive compensation from the subject company in the next 3 months','R','Looking ahead 3 months is report only.'],
+['any','Compensation','Member firm or affiliate received any compensation from subject company in last 12 months','P','“They paid us.” The oddball: one general statement on air, itemized lines in a report.'],
+['cli','Compensation','Subject company was client of member firm in last 12 months (any type of service)','B','“They’re our client.” Client status is disclosed everywhere.'],
+['dir','Officer or director','Research analyst or household member is director, officer or advisory board member of subject company','B','“I’m on the board.” Disclosed everywhere.'],
+['mean','Distribution of ratings','Meaning of ratings','R','Ratings information is printed on the page.'],
+['pct','Distribution of ratings','Percentage of companies currently rated buy/hold/sell','R','Ratings information is printed on the page.'],
+['wit','Distribution of ratings','Within each rating, the percentage that are investment banking clients of the firm','R','Ratings information is printed on the page. Don’t confuse it with client status, which is both.'],
+['pc','Other information','Price chart','R','You can’t read a chart out loud. Report only.'],
+['pt','Other information','Price target','R','Price target disclosure belongs in the report.'],
+['mm','Other information','Market making','R','Easy to miss: market making is report only.']
+].map(([id,g,t,a,w])=>({id,g,t,a,w}));
+const N={R:'Report only',B:'Both',P:'Public only'};
+const doc=x=>`<g transform="translate(${x} 0)"><path d="M2 2h17l9 9v27H2z" fill="#fff"/><path d="M19 2v9h9z" fill="#b9c9f7"/><path d="M7 18h16M7 24h16M7 30h10" stroke="#1747d1" stroke-width="2.5"/></g>`;
+const mic=x=>`<g transform="translate(${x} 0)" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><rect x="9" y="2" width="12" height="21" rx="6" fill="#fff" stroke="none"/><path d="M3 17c0 15 24 15 24 0M15 29v8M8 38h14"/><path d="M12 9h6M12 14h6" stroke="#cf2a22" stroke-width="2"/></g>`;
+const pic={R:`<svg viewBox="0 0 30 40" aria-hidden="true">${doc(0)}</svg>`,P:`<svg viewBox="0 0 30 40" aria-hidden="true">${mic(0)}</svg>`,B:`<svg viewBox="0 0 78 40" aria-hidden="true">${doc(0)}${mic(48)}</svg>`};
+const $=i=>document.getElementById(i),sh=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const by=id=>I.find(x=>x.id===id),KEY='s87-disclosures';
+let M={k:{},best:0};try{M={...M,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch{}head()};
+const head=()=>{const n=I.filter(x=>(M.k[x.id]||0)>=2).length;$('bar').style.width=n/I.length*100+'%';$('known').textContent=`${n} of ${I.length} locked in`};
+const mark=(x,ok)=>{M.k[x.id]=ok?Math.min(3,Math.max(0,M.k[x.id]||0)+1):-1;save()};
+const buttons=()=>`<div class="ans">${['R','B','P'].map(a=>`<button class="${a}" data-a="${a}">${pic[a]}${N[a]}</button>`).join('')}</div>`;
+let tab='learn',timer=0,clock=0,S=null,K=null,T=null,veil=false,answer=null,next=null;
+
+$('seven').innerHTML=[['I own it','Analyst or household has a financial interest'],['We own it','Firm owns 1% or more of the common equity'],['I’m conflicted','Any known conflict of interest'],['They paid me','Analyst was paid by the company, last 12 months'],['They’re our client','Company was a client, last 12 months'],['I’m on the board','Analyst or household is officer, director or advisor'],['They paid us','Firm or affiliate got any compensation, last 12 months. Public only: the other six are both.',1]].map(([a,b,o])=>`<li class="${o?'only':''}"><b>${a}</b>${b}</li>`).join('');
+$('start').onclick=()=>go('sort');
+
+function swipe(c){let x0,y0,on=0;const d=e=>{const x=e.clientX-x0,y=e.clientY-y0;return Math.max(Math.abs(x),-y)<70?null:Math.abs(x)>-y?(x<0?'R':'P'):'B'};
+c.onpointerdown=e=>{if(!answer)return;on=1;x0=e.clientX;y0=e.clientY;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!on)return;const x=e.clientX-x0,y=Math.min(0,e.clientY-y0);c.style.transform=`translate(${x}px,${y}px) rotate(${x/25}deg)`};
+c.onpointerup=e=>{if(!on)return;on=0;c.style.transform='';const a=d(e);if(a&&answer)answer(a)};
+c.onpointercancel=()=>{on=0;c.style.transform=''}}
+
+function cardHtml(x){return `<div class="stage"><div class="card"><small>${x.g}</small><strong>${x.t}</strong><div class="fb" aria-live="polite"></div></div></div>`}
+function reveal(el,x,a){const w=el.querySelector('.ans');w.classList.add('done');w.querySelector('.'+x.a).classList.add('hit');const ok=a===x.a;
+el.querySelector('.fb').innerHTML=`<div class="verdict ${ok?'':'no'}">${ok?'Yes':'Not quite'}: ${N[x.a].toLowerCase()}</div><p class="why">${x.w}</p>`;return ok}
+
+function newSort(ids){S={q:sh(ids||I.map(x=>x.id)),n:(ids||I).length,miss:[],first:0};drawSort()}
+function drawSort(){clearTimeout(timer);next=answer=null;const el=$('sort');
+if(!S.q.length){const m=S.miss.map(by);el.innerHTML=`<h1>${m.length?'Round cleared':'Perfect round'}</h1><p>You got ${S.first} of ${S.n} right on the first try.</p>${m.length?`<h2>Look at these again</h2><ul class="seven">${m.map(x=>`<li><b>${N[x.a]}</b>${x.t}</li>`).join('')}</ul><br><button class="go" id="re">Drill my misses</button><button class="plain" id="all">Play all 19 again</button>`:`<button class="go" id="all">Play again</button><button class="plain" id="fast">Try the 60-second sprint</button>`}`;
+if($('re'))$('re').onclick=()=>newSort(S.miss);if($('fast'))$('fast').onclick=()=>go('sprint');$('all').onclick=()=>newSort();return}
+const x=by(S.q[0]);el.innerHTML=`<div class="row"><span>Where is it required?</span><span>${S.q.length} left</span></div>${cardHtml(x)}${buttons()}<p class="hint">Tap, or swipe the card left, up or right</p>`;
+answer=a=>{answer=null;const ok=reveal(el,x,a),seen=S.miss.includes(x.id);S.q.shift();mark(x,ok);
+if(ok){if(!seen)S.first++}else{if(!seen)S.miss.push(x.id);S.q.splice(Math.min(3,S.q.length),0,x.id)}
+el.querySelector('.hint').textContent='Tap the card to continue';next=drawSort;if(ok)timer=setTimeout(drawSort,1900)};
+swipe(el.querySelector('.card'))}
+
+function newPick(){K={o:sh(I.map(x=>x.id)),s:[],done:false};drawPick();$('main').scrollTop=0}
+function drawPick(){const el=$('pick'),d=K.done,hit=K.s.filter(i=>by(i).a!=='R').length;
+el.innerHTML=`<h1>${d?(hit===7?'All 7. Nailed it.':`${hit} of 7 found`):'Find the 7'}</h1><p>${d?'Green applies to public appearances. Red was a wrong pick.':'You’re about to go on TV. Tap the 7 disclosures that apply to a public appearance.'}</p><div class="pick">${K.o.map(by).map(x=>{const s=K.s.includes(x.id),pub=x.a!=='R';return `<button data-i="${x.id}" aria-pressed="${s}" ${d?'disabled':''} class="${d?(pub?'good':s?'bad':''):''}">${x.t}${d&&(pub||s)?`<em>${N[x.a]}${pub&&!s?' (you missed this)':''}</em>`:''}</button>`}).join('')}</div><div class="dock"><button class="go" id="chk" ${!d&&K.s.length!==7?'disabled':''}>${d?'Shuffle and go again':K.s.length===7?'Check my 7':`${K.s.length} of 7 picked`}</button></div>`;
+$('chk').onclick=()=>{if(d)return newPick();K.done=true;I.forEach(x=>{const s=K.s.includes(x.id);if(s!==(x.a!=='R')){M.k[x.id]=-1}});save();drawPick();$('main').scrollTop=0}}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||K.done)return;const i=b.dataset.i;if(K.s.includes(i))K.s=K.s.filter(j=>j!==i);else if(K.s.length<7)K.s.push(i);else return;drawPick();$('pick').querySelector(`[data-i=${i}]`).focus({preventScroll:true})});
+
+function idleSprint(){stop();T=null;$('sprint').innerHTML=`<h1>60-second sprint</h1><p>Sort as many as you can. The ones you miss come up more often, and so do the public ones.</p><p>Your best: <b>${M.best}</b> right</p><button class="go" id="run">Start the clock</button>`;$('run').onclick=runSprint}
+function stop(){clearInterval(clock);clearTimeout(timer);answer=next=null}
+function runSprint(){stop();T={end:Date.now()+60000,ok:0,bad:0,last:[]};clock=setInterval(()=>{const s=Math.ceil((T.end-Date.now())/1000);if(s<=0)return endSprint();if($('sec'))$('sec').textContent=s+' s'},200);drawSprint()}
+function drawSprint(){next=null;const el=$('sprint'),pool=I.filter(x=>!T.last.includes(x.id)).flatMap(x=>Array((x.a==='R'?1:2)+(M.k[x.id]<0?2:0)).fill(x)),x=pool[Math.random()*pool.length|0];T.last=[...T.last,x.id].slice(-5);
+el.innerHTML=`<div class="row"><span>${T.ok} right</span><span id="sec">${Math.max(0,Math.ceil((T.end-Date.now())/1000))} s</span></div>${cardHtml(x)}${buttons()}`;
+answer=a=>{answer=null;const ok=reveal(el,x,a);mark(x,ok);T[ok?'ok':'bad']++;if(ok)el.querySelector('.why').remove();timer=setTimeout(drawSprint,ok?350:2200);if(!ok)next=()=>{clearTimeout(timer);drawSprint()}};swipe(el.querySelector('.card'))}
+function endSprint(){stop();const rec=T.ok>M.best;if(rec){M.best=T.ok;save()}$('sprint').innerHTML=`<h1>${rec?'New best':'Time’s up'}</h1><div class="big">${T.ok}</div><p>right, ${T.bad} wrong. Your best is ${M.best}.</p><button class="go" id="run">Go again</button>`;$('run').onclick=runSprint}
+
+function drawChart(){let g='';$('chart').innerHTML=`<h1>The full chart</h1><p>${veil?'Say the answer, then tap a row to check it.':'X means the disclosure is required.'}</p><button class="go" id="veil">${veil?'Show every X':'Hide the X’s and test me'}</button><table class="${veil?'veil':''}"><thead><tr><th>Disclosure</th><th>Report</th><th>Public</th></tr></thead><tbody>${I.map(x=>`${x.g!==g?`<tr><th colspan="3">${g=x.g}</th></tr>`:''}<tr><td>${x.t}</td><td><span class="m">${x.a!=='P'?'X':'–'}</span></td><td><span class="m">${x.a!=='R'?'X':'–'}</span></td></tr>`).join('')}</tbody></table><button class="plain" id="reset">Reset my progress</button>`;
+$('veil').onclick=()=>{veil=!veil;drawChart()};
+$('chart').querySelectorAll('td').forEach(t=>t.onclick=()=>t.parentNode.classList.toggle('show'));
+$('reset').onclick=e=>{if(!e.target.dataset.y){e.target.dataset.y=1;e.target.textContent='Tap again to erase progress';return}M={k:{},best:0};save();drawChart()}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&answer)return answer(b.dataset.a);if(next&&e.target.closest('.card')&&Date.now()-shown>350)next()});
+let shown=0;document.addEventListener('pointerup',()=>{if(answer)shown=Date.now()},true);
+document.addEventListener('keydown',e=>{const a={ArrowLeft:'R',ArrowUp:'B',ArrowRight:'P'}[e.key];if(a&&answer){e.preventDefault();answer(a)}else if((a||e.key==='Enter')&&next){e.preventDefault();next()}});
+const tabs={learn:'Learn',sort:'Sort',pick:'Find 7',sprint:'Sprint',chart:'Chart'};
+$('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(t)go(t)};
+function go(t){stop();tab=t;for(const k in tabs){$(k).hidden=k!==t;$('nav').querySelector(`[data-t=${k}]`).setAttribute('aria-current',k===t)}$('main').scrollTop=0;
+if(t==='sort')S?drawSort():newSort();if(t==='pick')K?drawPick():newPick();if(t==='sprint')idleSprint();if(t==='chart')drawChart()}
+const boot=d=>{d=d||{};S=d.S||null;K=d.K||null;head();go(tabs[d.tab]?d.tab:Object.keys(M.k).length?'sort':'learn')};
+const h=window.claude?.hot;h?.snapshot?.(()=>({tab,S,K}));h?.ready?h.ready(boot):boot(h?.data);
+}</script></body></html>
